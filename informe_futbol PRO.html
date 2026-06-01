@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análisis de Fútbol Internacional 2000–2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lora:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161920;
+    --surface2: #1e2229;
+    --border: #2a2f3a;
+    --green: #00e5a0;
+    --red: #ff4757;
+    --gold: #ffd700;
+    --blue: #4ea8de;
+    --text: #e8eaf0;
+    --muted: #7a8294;
+    --accent: #00e5a0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lora', Georgia, serif;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 60px 24px;
+    position: relative;
+    background: radial-gradient(ellipse at 50% 60%, #0a2a1a 0%, #0d0f14 70%);
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: 
+      repeating-linear-gradient(0deg, transparent, transparent 59px, #1a2a20 60px),
+      repeating-linear-gradient(90deg, transparent, transparent 59px, #1a2a20 60px);
+    opacity: 0.3;
+  }
+  .hero-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--green);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 10vw, 110px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    color: #fff;
+    position: relative;
+    text-shadow: 0 0 80px rgba(0,229,160,0.2);
+  }
+  .hero h1 span { color: var(--green); }
+  .hero-sub {
+    margin-top: 24px;
+    font-size: 17px;
+    color: var(--muted);
+    font-style: italic;
+    position: relative;
+  }
+  .hero-meta {
+    margin-top: 40px;
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+    justify-content: center;
+    position: relative;
+  }
+  .hero-stat {
+    text-align: center;
+  }
+  .hero-stat .num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    color: var(--green);
+    line-height: 1;
+  }
+  .hero-stat .lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .scroll-hint {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(6px); }
+  }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13,15,20,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  nav a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 14px 18px;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  nav a:hover { color: var(--green); border-bottom-color: var(--green); }
+
+  /* LAYOUT */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  section {
+    padding: 80px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--green);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 5vw, 52px);
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+  .section-desc {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 600px;
+    margin-bottom: 40px;
+    font-style: italic;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+  .card-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  /* STAT PILLS */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .stat-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 16px;
+    text-align: center;
+  }
+  .stat-pill .val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--green);
+    line-height: 1;
+  }
+  .stat-pill .lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  /* CHARTS */
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 320px;
+    margin-top: 16px;
+  }
+  .chart-wrap-tall { height: 420px; }
+  .chart-wrap-xl { height: 520px; }
+
+  /* HIGHLIGHT BOX */
+  .highlight {
+    background: linear-gradient(135deg, rgba(0,229,160,0.08), rgba(0,229,160,0.03));
+    border: 1px solid rgba(0,229,160,0.25);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 24px 0;
+  }
+  .highlight p { color: var(--text); font-size: 15px; }
+  .highlight strong { color: var(--green); }
+
+  /* INTRO */
+  .intro-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media(max-width:700px) { .intro-grid { grid-template-columns: 1fr; } }
+
+  .var-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  .var-table th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--green);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .var-table td {
+    padding: 8px 12px;
+    font-size: 13px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .var-table tr:last-child td { border-bottom: none; }
+  .var-table td:first-child {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--blue);
+    font-size: 12px;
+  }
+
+  /* DONUT */
+  .donut-wrap {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .donut-canvas { width: 260px !important; height: 260px !important; flex-shrink: 0; }
+  .donut-legend { flex: 1; min-width: 200px; }
+  .donut-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .donut-item:last-child { border-bottom: none; }
+  .donut-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .donut-item-label { font-size: 14px; flex: 1; }
+  .donut-item-pct {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--text);
+  }
+
+  /* HORIZONTAL BAR */
+  .hbar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .hbar-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    width: 110px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .hbar-track {
+    flex: 1;
+    height: 28px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .hbar-fill {
+    height: 100%;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    padding-right: 10px;
+    justify-content: flex-end;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #000;
+    font-weight: 600;
+    transition: width 1s ease;
+  }
+
+  /* FACET GRID P2 */
+  .facet-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  @media(max-width:700px) { .facet-grid { grid-template-columns: 1fr 1fr; } }
+  .facet-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .facet-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .facet-chart { height: 100px; }
+
+  /* CONCLUSIONS */
+  .conclusions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .conclusion-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+  }
+  .conclusion-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    color: var(--border);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .conclusion-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--green);
+    margin-bottom: 10px;
+  }
+  .conclusion-text { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* FOOTER */
+  footer {
+    padding: 40px 24px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* ANIMATIONS */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  /* CAMPEONES TABLE */
+  .camp-table { width: 100%; border-collapse: collapse; }
+  .camp-table th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--green);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .camp-table td {
+    padding: 12px 14px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .camp-table tr:last-child td { border-bottom: none; }
+  .camp-table tr:hover td { background: var(--surface2); }
+  .trophy { color: var(--gold); }
+  .gf { color: var(--green); font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+  .gc { color: var(--red); font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+
+  /* VENTAJA LOCAL */
+  .ventaja-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .ventaja-row:last-child { border-bottom: none; }
+  .ventaja-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    width: 180px;
+    flex-shrink: 0;
+  }
+  .ventaja-bar-wrap { flex: 1; position: relative; height: 40px; }
+  .ventaja-bar-bg { height: 100%; background: var(--surface2); border-radius: 6px; overflow: hidden; }
+  .ventaja-bar-fill { height: 100%; border-radius: 6px; display: flex; align-items: center; justify-content: flex-end; padding-right: 12px; }
+  .ventaja-bar-fill span { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: #000; }
+  .ventaja-ref { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--muted); opacity: 0.5; }
+  .ventaja-ref-label {
+    position: absolute;
+    top: -18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    transform: translateX(-50%);
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">⚽ Ciencia de Datos · UNAB · Comisión 181</div>
+  <h1>FÚTBOL<br><span>INTERNACIONAL</span><br>2000–2026</h1>
+  <p class="hero-sub">Análisis exploratorio de más de 25.000 partidos de selecciones nacionales</p>
+  <div class="hero-meta">
+    <div class="hero-stat"><div class="num">25.336</div><div class="lbl">Partidos analizados</div></div>
+    <div class="hero-stat"><div class="num">27</div><div class="lbl">Años de historia</div></div>
+    <div class="hero-stat"><div class="num">2,71</div><div class="lbl">Goles prom. / partido</div></div>
+    <div class="hero-stat"><div class="num">7</div><div class="lbl">Preguntas respondidas</div></div>
+  </div>
+  <div class="scroll-hint">▼ &nbsp; DESPLAZÁ PARA LEER</div>
+</section>
+
+<!-- NAV -->
+<nav>
+  <a href="#intro">Introducción</a>
+  <a href="#p1">Mundiales</a>
+  <a href="#p2">Selecciones</a>
+  <a href="#p3">Ventaja local</a>
+  <a href="#p4">Tendencia goles</a>
+  <a href="#p5">Distribución</a>
+  <a href="#p6">Argentina</a>
+  <a href="#p7">Mundial 2026</a>
+  <a href="#conclusiones">Conclusiones</a>
+</nav>
+
+<!-- INTRO -->
+<section id="intro">
+  <div class="container fade-in">
+    <div class="section-label">01 · Introducción</div>
+    <h2 class="section-title">El Dataset</h2>
+    <p class="section-desc">Registro histórico de todos los partidos internacionales de fútbol masculino desde 1872. Fuente: <em>All International Football Results</em> — Kaggle.</p>
+    <div class="intro-grid">
+      <div class="card">
+        <div class="card-title">Variables del dataset</div>
+        <table class="var-table">
+          <tr><th>Variable</th><th>Descripción</th></tr>
+          <tr><td>date</td><td>Fecha del partido</td></tr>
+          <tr><td>home_team</td><td>Selección local</td></tr>
+          <tr><td>away_team</td><td>Selección visitante</td></tr>
+          <tr><td>home_score</td><td>Goles del equipo local</td></tr>
+          <tr><td>away_score</td><td>Goles del equipo visitante</td></tr>
+          <tr><td>tournament</td><td>Tipo de competición</td></tr>
+          <tr><td>country</td><td>País anfitrión</td></tr>
+          <tr><td>neutral</td><td>Cancha neutral (TRUE/FALSE)</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title">Preguntas de investigación</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+          <div style="display:flex;gap:12px;align-items:flex-start"><span style="color:var(--green);font-family:'JetBrains Mono',monospace;font-size:11px;margin-top:2px">P1</span><span style="font-size:13px;color:var(--muted)">¿Cómo fue el promedio de goles en cada Mundial?</span></div>
+          <div style="display:flex;gap:12px;align-items:flex-start"><span style="color:var(--green);font-family:'JetBrains Mono',monospace;font-size:11px;margin-top:2px">P2</span><span style="font-size:13px;color:var(--muted)">¿Cambió el rendimiento ofensivo de las selecciones dominantes entre décadas?</span></div>
+          <div style="display:flex;gap:12px;align-items:flex-start"><span style="color:var(--green);font-family:'JetBrains Mono',monospace;font-size:11px;margin-top:2px">P3</span><span style="font-size:13px;color:var(--muted)">¿Cuánto influye jugar de local según el tipo de torneo?</span></div>
+          <div style="display:flex;gap:12px;align-items:flex-start"><span style="color:var(--green);font-family:'JetBrains Mono',monospace;font-size:11px;margin-top:2px">P4</span><span style="font-size:13px;color:var(--muted)">¿Ha cambiado el promedio de goles a lo largo de los años?</span></div>
+          <div style="display:flex;gap:12px;align-items:flex-start"><span style="color:var(--green);font-family:'JetBrains Mono',monospace;font-size:11px;margin-top:2px">P5</span><span style="font-size:13px;color:var(--muted)">¿Predominan los partidos cerrados o las goleadas?</span></div>
+          <div style="display:flex;gap:12px;align-items:flex-start"><span style="color:var(--green);font-family:'JetBrains Mono',monospace;font-size:11px;margin-top:2px">P6</span><span style="font-size:13px;color:var(--muted)">¿Cómo evolucionó Argentina ofensiva y defensivamente?</span></div>
+          <div style="display:flex;gap:12px;align-items:flex-start"><span style="color:var(--green);font-family:'JetBrains Mono',monospace;font-size:11px;margin-top:2px">P7</span><span style="font-size:13px;color:var(--muted)">¿Qué patrones permiten anticipar el Mundial 2026?</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- P1 -->
+<section id="p1">
+  <div class="container fade-in">
+    <div class="section-label">02 · Pregunta 1</div>
+    <h2 class="section-title">Goles en cada Mundial</h2>
+    <p class="section-desc">Promedio de goles por partido en las Copas del Mundo desde 2002 hasta 2022.</p>
+    <div class="card">
+      <div class="card-title">Promedio de goles por partido · World Cup 2002–2022</div>
+      <div class="chart-wrap">
+        <canvas id="chartP1"></canvas>
+      </div>
+    </div>
+    <div class="highlight">
+      <p>El promedio de goles en los Mundiales oscila entre <strong>2,27</strong> (Sudáfrica 2010) y <strong>2,69</strong> (Qatar 2022). Todos los valores se ubican <strong>por debajo del promedio global de 2,70</strong> goles/partido, confirmando que el torneo más importante del mundo genera un juego más cauteloso.</p>
+    </div>
+  </div>
+</section>
+
+<!-- P2 -->
+<section id="p2">
+  <div class="container fade-in">
+    <div class="section-label">03 · Pregunta 2</div>
+    <h2 class="section-title">Selecciones dominantes: dos décadas</h2>
+    <p class="section-desc">Evolución del promedio de goles por partido de las selecciones históricamente dominantes (≥ 3 Mundiales, promedio > 1,5 goles). Comparativa entre 2002–2010 y 2014–2022.</p>
+    <div class="facet-grid" id="facetGrid"></div>
+    <div class="highlight">
+      <p>Se evidencia <strong>variabilidad entre selecciones</strong>: Alemania y Francia muestran recuperación ofensiva en la segunda década, mientras que Brasil y Portugal presentan caídas. El juego más táctico y el mejor análisis rival explican parte de estas fluctuaciones.</p>
+    </div>
+  </div>
+</section>
+
+<!-- P3 -->
+<section id="p3">
+  <div class="container fade-in">
+    <div class="section-label">04 · Pregunta 3</div>
+    <h2 class="section-title">Ventaja local por torneo</h2>
+    <p class="section-desc">Porcentaje de victorias del equipo local según el tipo de competición. Se excluyen partidos en cancha neutral.</p>
+    <div class="card">
+      <div class="card-title">% de victorias locales · solo canchas propias</div>
+      <div style="padding: 20px 0;">
+        <div class="ventaja-row">
+          <div class="ventaja-label">Eliminatoria<br>/Copa</div>
+          <div class="ventaja-bar-wrap">
+            <div class="ventaja-bar-bg">
+              <div class="ventaja-bar-fill" style="width:51.4%;background:linear-gradient(90deg,#00e5a0,#00b87a)">
+                <span>51,4%</span>
+              </div>
+            </div>
+            <div class="ventaja-ref" style="left:50%"><span class="ventaja-ref-label">50%</span></div>
+          </div>
+        </div>
+        <div class="ventaja-row">
+          <div class="ventaja-label">Amistoso</div>
+          <div class="ventaja-bar-wrap">
+            <div class="ventaja-bar-bg">
+              <div class="ventaja-bar-fill" style="width:49.6%;background:linear-gradient(90deg,#4ea8de,#3a8abf)">
+                <span>49,6%</span>
+              </div>
+            </div>
+            <div class="ventaja-ref" style="left:50%"><span class="ventaja-ref-label">50%</span></div>
+          </div>
+        </div>
+        <div class="ventaja-row">
+          <div class="ventaja-label">Mundial</div>
+          <div class="ventaja-bar-wrap">
+            <div class="ventaja-bar-bg">
+              <div class="ventaja-bar-fill" style="width:44.4%;background:linear-gradient(90deg,#ff4757,#cc3a46)">
+                <span>44,4%</span>
+              </div>
+            </div>
+            <div class="ventaja-ref" style="left:50%"><span class="ventaja-ref-label">50%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="highlight">
+      <p>La ventaja local <strong>existe, pero desaparece en los Mundiales</strong>: con solo el 44,4% de victorias, jugar de local en una Copa del Mundo es incluso peor que el azar. Los estadios con público mixto y la paridad táctica explican esta paradoja.</p>
+    </div>
+  </div>
+</section>
+
+<!-- P4 -->
+<section id="p4">
+  <div class="container fade-in">
+    <div class="section-label">05 · Pregunta 4</div>
+    <h2 class="section-title">Tendencia histórica de goles</h2>
+    <p class="section-desc">Promedio de goles por partido por año (2000–2026). Los años de Mundial aparecen destacados.</p>
+    <div class="card">
+      <div class="card-title">Promedio de goles por año · línea de tendencia y promedio global (2,70)</div>
+      <div class="chart-wrap chart-wrap-tall">
+        <canvas id="chartP4"></canvas>
+      </div>
+    </div>
+    <div class="highlight">
+      <p>Los años de Mundial registran sistemáticamente promedios <strong>por debajo del promedio global de 2,70</strong>. La tendencia general muestra cierta estabilidad, con fluctuaciones que responden más al mix de torneos de cada año que a cambios estructurales en el juego.</p>
+    </div>
+  </div>
+</section>
+
+<!-- P5 -->
+<section id="p5">
+  <div class="container fade-in">
+    <div class="section-label">06 · Pregunta 5</div>
+    <h2 class="section-title">¿Cerrados o goleadas?</h2>
+    <p class="section-desc">Distribución de los 25.336 partidos según la diferencia de goles entre ambos equipos.</p>
+    <div class="stats-row">
+      <div class="stat-pill"><div class="val">2,71</div><div class="lbl">Prom. goles / partido</div></div>
+      <div class="stat-pill"><div class="val">1,92</div><div class="lbl">Desv. estándar goles</div></div>
+      <div class="stat-pill"><div class="val">1,63</div><div class="lbl">Prom. diferencia</div></div>
+      <div class="stat-pill"><div class="val">59,1%</div><div class="lbl">Diferencia ≤ 1 gol</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Distribución de resultados · 25.336 partidos</div>
+      <div class="donut-wrap">
+        <canvas class="donut-canvas" id="chartP5"></canvas>
+        <div class="donut-legend">
+          <div class="donut-item">
+            <div class="donut-dot" style="background:#4ea8de"></div>
+            <div class="donut-item-label">Empate</div>
+            <div class="donut-item-pct">23,6%</div>
+          </div>
+          <div class="donut-item">
+            <div class="donut-dot" style="background:#00e5a0"></div>
+            <div class="donut-item-label">1 gol de diferencia</div>
+            <div class="donut-item-pct">35,5%</div>
+          </div>
+          <div class="donut-item">
+            <div class="donut-dot" style="background:#ffd700"></div>
+            <div class="donut-item-label">2 goles de diferencia</div>
+            <div class="donut-item-pct">20,0%</div>
+          </div>
+          <div class="donut-item">
+            <div class="donut-dot" style="background:#ff4757"></div>
+            <div class="donut-item-label">Goleada (+3 goles)</div>
+            <div class="donut-item-pct">20,9%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="highlight">
+      <p>El fútbol internacional es mayoritariamente <strong>cerrado</strong>: el 59,1% de los partidos se decide por 1 gol o termina en empate. Solo 1 de cada 5 partidos puede considerarse una goleada (+3 goles de diferencia).</p>
+    </div>
+  </div>
+</section>
+
+<!-- P6 -->
+<section id="p6">
+  <div class="container fade-in">
+    <div class="section-label">07 · Pregunta 6</div>
+    <h2 class="section-title">Argentina 2000–2026</h2>
+    <p class="section-desc">Evolución del promedio de goles a favor y en contra por partido. Las líneas doradas marcan los títulos consecutivos.</p>
+    <div class="card">
+      <div class="card-title">Goles a favor vs. en contra por año · promedio por partido</div>
+      <div class="chart-wrap chart-wrap-tall">
+        <canvas id="chartP6"></canvas>
+      </div>
+      <p style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:10px">* El dato de 2026 corresponde a solo 2 partidos. Debe interpretarse con cautela.</p>
+    </div>
+    <div class="highlight">
+      <p>Argentina atravesó una <strong>transformación defensiva histórica</strong>: de recibir más de 1 gol por partido antes de 2019, a solo <strong>0,37 goles en contra</strong> en el período 2023–2025 — el mejor registro entre todos los clasificados al Mundial 2026. Esta solidez coincide directamente con los dos títulos consecutivos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- P7 -->
+<section id="p7">
+  <div class="container fade-in">
+    <div class="section-label">08 · Pregunta 7</div>
+    <h2 class="section-title">Anticipando el Mundial 2026</h2>
+    <p class="section-desc">Tres paneles de análisis: forma reciente de los clasificados, rendimiento histórico de los anfitriones y perfil de los campeones.</p>
+
+    <div class="card" style="margin-bottom:24px">
+      <div class="card-title">Panel A · Forma reciente de los clasificados (2023–2025) · promedio goles por partido</div>
+      <div class="chart-wrap chart-wrap-xl">
+        <canvas id="chartP7A"></canvas>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px">
+      <div class="card-title">Panel B · ¿Ser anfitrión garantiza el éxito? · % victorias del país sede</div>
+      <div class="chart-wrap">
+        <canvas id="chartP7B"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Panel C · Perfil ofensivo y defensivo de cada campeón (2002–2022)</div>
+      <table class="camp-table">
+        <tr>
+          <th>Campeón</th>
+          <th>Mundial</th>
+          <th>Partidos</th>
+          <th>Goles a favor / partido</th>
+          <th>Goles en contra / partido</th>
+        </tr>
+        <tr><td class="trophy">🏆 Brasil</td><td>2002</td><td>7</td><td class="gf">2,57</td><td class="gc">0,57</td></tr>
+        <tr><td class="trophy">🏆 Italia</td><td>2006</td><td>7</td><td class="gf">1,71</td><td class="gc">0,29</td></tr>
+        <tr><td class="trophy">🏆 España</td><td>2010</td><td>7</td><td class="gf">1,14</td><td class="gc">0,29</td></tr>
+        <tr><td class="trophy">🏆 Alemania</td><td>2014</td><td>7</td><td class="gf">2,57</td><td class="gc">0,57</td></tr>
+        <tr><td class="trophy">🏆 Francia</td><td>2018</td><td>7</td><td class="gf">2,00</td><td class="gc">0,86</td></tr>
+        <tr><td class="trophy">🏆 Argentina</td><td>2022</td><td>7</td><td class="gf">2,14</td><td class="gc">1,14</td></tr>
+      </table>
+    </div>
+
+    <div class="highlight" style="margin-top:24px">
+      <p>Los campeones no son siempre los más goleadores: <strong>España ganó 2010 con solo 1,14 goles a favor por partido</strong>, el promedio ofensivo más bajo de cualquier campeón. Lo que comparten todos es una <strong>defensa sólida</strong>: ninguno recibió más de 1,14 goles por partido.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONCLUSIONES -->
+<section id="conclusiones">
+  <div class="container fade-in">
+    <div class="section-label">09 · Conclusiones</div>
+    <h2 class="section-title">Hallazgos principales</h2>
+    <p class="section-desc">Síntesis de los descubrimientos más relevantes del análisis exploratorio.</p>
+    <div class="conclusions-grid">
+      <div class="conclusion-card">
+        <div class="conclusion-num">01</div>
+        <div class="conclusion-title">Los Mundiales generan menos goles</div>
+        <div class="conclusion-text">En todos los años de Copa del Mundo (2002–2022), el promedio estuvo por debajo del promedio global de 2,70. La presión eliminatoria y la preparación exhaustiva favorecen el juego cauteloso.</div>
+      </div>
+      <div class="conclusion-card">
+        <div class="conclusion-num">02</div>
+        <div class="conclusion-title">La ventaja local desaparece en Mundiales</div>
+        <div class="conclusion-text">Con 44,4% de victorias locales, jugar como sede en un Mundial es peor que el azar. Los públicos mixtos y la paridad táctica explican esta paradoja.</div>
+      </div>
+      <div class="conclusion-card">
+        <div class="conclusion-num">03</div>
+        <div class="conclusion-title">El fútbol internacional es cerrado</div>
+        <div class="conclusion-text">El 59,1% de los partidos se decide por 1 gol o termina en empate. Solo 1 de cada 5 puede considerarse goleada. El equilibrio es la norma.</div>
+      </div>
+      <div class="conclusion-card">
+        <div class="conclusion-num">04</div>
+        <div class="conclusion-title">Argentina: transformación defensiva histórica</div>
+        <div class="conclusion-text">De recibir más de 1 gol por partido antes de 2019 a solo 0,37 en 2023–2025. El mejor registro defensivo entre los clasificados al Mundial 2026, coincide con los dos títulos consecutivos.</div>
+      </div>
+      <div class="conclusion-card">
+        <div class="conclusion-num">05</div>
+        <div class="conclusion-title">Ser anfitrión no garantiza el éxito</div>
+        <div class="conclusion-text">Qatar 2022: 0 victorias. Alemania 2006: semifinalista. La localía amplifica lo que el equipo ya tiene; si es débil, no alcanza para compensar.</div>
+      </div>
+      <div class="conclusion-card">
+        <div class="conclusion-num">06</div>
+        <div class="conclusion-title">La defensa es el denominador común</div>
+        <div class="conclusion-text">Los campeones del mundo no necesariamente lideran en ataque, pero todos comparten una defensa sólida. Ninguno recibió más de 1,14 goles por partido en su Mundial ganador.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:40px">
+      <div class="card-title">Reflexión de cara al Mundial 2026</div>
+      <p style="color:var(--muted);font-size:15px;line-height:1.8">
+        En un contexto donde <strong style="color:var(--text)">Argentina y Marruecos lideran el ranking defensivo</strong> entre los clasificados (0,37 y 0,38 goles en contra por partido respectivamente), y donde la historia muestra que los campeones se construyen desde la defensa, el Mundial 2026 se perfila como un torneo donde la <strong style="color:var(--green)">solidez atrás será más determinante que el poder de ataque</strong>.
+        <br><br>
+        La pregunta clave para Argentina es si ese esquema defensivo resistirá cuando los rivales lleguen con meses de análisis específico. La historia de España 2010 — campeón con el ataque más conservador y la defensa más impenetrable — puede ser la hoja de ruta.
+      </p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>Trabajo Práctico Final · Ciencia de Datos · UNAB · Comisión 181 · Profesora: Rosana Benavidez</p>
+    <p style="margin-top:6px;opacity:0.5">Dataset: All International Football Results · Kaggle · 25.336 partidos · 2000–2026</p>
+  </div>
+</footer>
+
+<script>
+// ── helpers ──────────────────────────────────────────────
+Chart.defaults.color = '#7a8294';
+Chart.defaults.borderColor = '#2a2f3a';
+Chart.defaults.font.family = "'JetBrains Mono', monospace";
+Chart.defaults.font.size = 11;
+
+const GREEN = '#00e5a0', RED = '#ff4757', GOLD = '#ffd700', BLUE = '#4ea8de';
+
+// ── P1: Goles por Mundial ─────────────────────────────────
+new Chart(document.getElementById('chartP1'), {
+  type: 'bar',
+  data: {
+    labels: ['2002', '2006', '2010', '2014', '2018', '2022'],
+    datasets: [{
+      label: 'Promedio de goles',
+      data: [2.52, 2.30, 2.27, 2.67, 2.64, 2.69],
+      backgroundColor: ['#4ea8de','#4ea8de','#ff4757','#00e5a0','#00e5a0','#00e5a0'],
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      annotation: {},
+      tooltip: { callbacks: { label: ctx => ` ${ctx.raw} goles/partido` } }
+    },
+    scales: {
+      y: { min: 2.0, max: 3.0, grid: { color: '#2a2f3a' },
+           ticks: { callback: v => v.toFixed(2) } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ── P2: Facets ────────────────────────────────────────────
+const p2Data = {
+  'Argentina':    { años: [2002,2006,2010,2014,2018,2022], vals: [0.67,2.20,2.00,1.14,1.50,2.14] },
+  'Belgium':      { años: [2002,2006,2010,2014,2018,2022], vals: [null,null,0.67,1.00,2.33,null] },
+  'Brazil':       { años: [2002,2006,2010,2014,2018,2022], vals: [2.57,1.43,1.14,1.14,1.17,null] },
+  'France':       { años: [2002,2006,2010,2014,2018,2022], vals: [0.00,1.29,0.33,2.00,2.00,2.29] },
+  'Germany':      { años: [2002,2006,2010,2014,2018,2022], vals: [2.00,2.00,2.29,2.57,0.67,2.00] },
+  'Netherlands':  { años: [2002,2006,2010,2014,2018,2022], vals: [null,null,1.57,1.43,null,1.86] },
+  'Portugal':     { años: [2002,2006,2010,2014,2018,2022], vals: [null,1.57,0.50,0.50,1.50,2.14] },
+  'Spain':        { años: [2002,2006,2010,2014,2018,2022], vals: [1.17,1.14,1.14,0.50,1.00,null] },
+};
+const nombres = { Argentina:'Argentina', Belgium:'Bélgica', Brazil:'Brasil', France:'Francia',
+                  Germany:'Alemania', Netherlands:'Países Bajos', Portugal:'Portugal', Spain:'España' };
+
+const grid = document.getElementById('facetGrid');
+Object.entries(p2Data).forEach(([eq, d]) => {
+  const div = document.createElement('div');
+  div.className = 'facet-card';
+  div.innerHTML = `<div class="facet-title">${nombres[eq]}</div><div class="facet-chart"><canvas id="f_${eq}"></canvas></div>`;
+  grid.appendChild(div);
+  setTimeout(() => {
+    new Chart(document.getElementById(`f_${eq}`), {
+      type: 'bar',
+      data: {
+        labels: d.años.map(String),
+        datasets: [{
+          data: d.vals,
+          backgroundColor: d.vals.map(v => v === null ? 'transparent' : v >= 2 ? GREEN : v >= 1.5 ? GOLD : RED),
+          borderRadius: 3,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.raw !== null ? ` ${ctx.raw}` : ' No participó' } } },
+        scales: {
+          y: { min: 0, max: 3, grid: { color: '#2a2f3a' }, ticks: { font: { size: 9 } } },
+          x: { grid: { display: false }, ticks: { font: { size: 9 } } }
+        }
+      }
+    });
+  }, 0);
+});
+
+// ── P4: Tendencia goles ───────────────────────────────────
+const p4Years = [2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026];
+const p4Vals  = [2.85,3.03,2.61,2.82,2.92,2.75,2.61,2.73,2.69,2.57,2.57,2.72,2.72,2.61,2.57,2.63,2.72,2.64,2.53,2.79,2.46,2.76,2.52,2.79,2.64,2.81,2.78];
+const wcYears = new Set([2002,2006,2010,2014,2018,2022]);
+
+new Chart(document.getElementById('chartP4'), {
+  type: 'line',
+  data: {
+    labels: p4Years.map(String),
+    datasets: [
+      {
+        label: 'Promedio global (2,70)',
+        data: p4Years.map(() => 2.70),
+        borderColor: '#2a2f3a', borderWidth: 1.5, borderDash: [6,4],
+        pointRadius: 0, fill: false,
+      },
+      {
+        label: 'Promedio anual',
+        data: p4Vals,
+        borderColor: '#4ea8de', borderWidth: 2,
+        pointRadius: p4Years.map(y => wcYears.has(y) ? 7 : 3),
+        pointBackgroundColor: p4Years.map(y => wcYears.has(y) ? RED : BLUE),
+        pointBorderColor: p4Years.map(y => wcYears.has(y) ? RED : BLUE),
+        fill: { target: 'origin', above: 'rgba(78,168,222,0.05)' },
+        tension: 0.3,
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: true, labels: { boxWidth: 12, padding: 20 } },
+      tooltip: {
+        callbacks: {
+          label: ctx => {
+            if (ctx.datasetIndex === 0) return ` Promedio global: 2.70`;
+            const y = p4Years[ctx.dataIndex];
+            return ` ${ctx.raw} goles/partido${wcYears.has(y) ? ' 🏆 Mundial' : ''}`;
+          }
+        }
+      }
+    },
+    scales: {
+      y: { min: 2.3, max: 3.2, grid: { color: '#2a2f3a' }, ticks: { callback: v => v.toFixed(2) } },
+      x: { grid: { display: false }, ticks: { maxRotation: 45 } }
+    }
+  }
+});
+
+// ── P5: Donut ─────────────────────────────────────────────
+new Chart(document.getElementById('chartP5'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Empate', '1 gol', '2 goles', 'Goleada (+3)'],
+    datasets: [{
+      data: [23.6, 35.5, 20.0, 20.9],
+      backgroundColor: [BLUE, GREEN, GOLD, RED],
+      borderWidth: 3, borderColor: '#161920',
+    }]
+  },
+  options: {
+    responsive: false, cutout: '65%',
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw}%` } }
+    }
+  }
+});
+
+// ── P6: Argentina ─────────────────────────────────────────
+const argYears = [2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026];
+const argFavor = [2.00,2.44,1.14,2.08,1.94,1.65,1.78,2.00,1.09,1.62,2.21,1.67,2.36,2.17,1.73,2.00,2.07,1.50,1.85,1.93,1.50,1.62,2.56,2.10,2.06,2.11,3.50];
+const argContra= [0.67,0.89,0.71,0.85,1.06,1.35,1.22,0.88,0.55,1.38,0.79,1.05,1.00,0.92,0.67,0.60,0.73,0.80,1.23,1.00,0.50,0.44,0.62,0.20,0.50,0.33,0.50];
+
+new Chart(document.getElementById('chartP6'), {
+  type: 'line',
+  data: {
+    labels: argYears.map(String),
+    datasets: [
+      {
+        label: 'Goles a favor',
+        data: argFavor,
+        borderColor: GREEN, backgroundColor: 'rgba(0,229,160,0.1)',
+        borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: GREEN, fill: true, tension: 0.3,
+      },
+      {
+        label: 'Goles en contra',
+        data: argContra,
+        borderColor: RED, backgroundColor: 'rgba(255,71,87,0.1)',
+        borderWidth: 2.5, pointRadius: 4, pointBackgroundColor: RED, fill: true, tension: 0.3,
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: true, labels: { boxWidth: 12, padding: 20 } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw}` } },
+      annotation: {
+        annotations: {
+          copa: { type: 'line', xMin: '2021', xMax: '2021', borderColor: GOLD, borderWidth: 2, borderDash: [5,4],
+                  label: { content: '🏆 Copa América', display: true, position: 'start', color: GOLD, backgroundColor: 'rgba(0,0,0,0.7)', font: { size: 10 } } },
+          mundial: { type: 'line', xMin: '2022', xMax: '2022', borderColor: GOLD, borderWidth: 2, borderDash: [5,4],
+                     label: { content: '🏆 Qatar 2022', display: true, position: 'end', color: GOLD, backgroundColor: 'rgba(0,0,0,0.7)', font: { size: 10 } } }
+        }
+      }
+    },
+    scales: {
+      y: { min: 0, max: 4, grid: { color: '#2a2f3a' }, ticks: { callback: v => v.toFixed(1) } },
+      x: { grid: { display: false }, ticks: { maxRotation: 45 } }
+    }
+  }
+});
+
+// ── P7A: Forma reciente ───────────────────────────────────
+const p7Labels = ['Japón','España','Portugal','Países Bajos','Francia','Inglaterra','Bélgica','Marruecos','Senegal','Argentina','Alemania','Corea del Sur','EE.UU.','Croacia','Suiza','Australia','Brasil','México','Canadá','Uruguay'];
+const p7GF = [3.05,2.73,2.67,2.47,2.22,2.19,2.18,2.17,2.11,2.09,2.06,2.02,1.98,1.97,1.94,1.85,1.64,1.49,1.46,1.44];
+const p7GC = [0.69,0.86,0.86,1.08,0.83,0.57,0.85,0.38,0.46,0.37,1.19,0.80,1.06,0.88,1.03,0.74,1.09,1.04,0.97,0.78];
+
+new Chart(document.getElementById('chartP7A'), {
+  type: 'bar',
+  data: {
+    labels: p7Labels,
+    datasets: [
+      { label: 'Goles a favor', data: p7GF, backgroundColor: 'rgba(0,229,160,0.8)', borderRadius: 4 },
+      { label: 'Goles en contra', data: p7GC, backgroundColor: 'rgba(255,71,87,0.7)', borderRadius: 4 },
+    ]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: true, labels: { boxWidth: 12, padding: 16 } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw}` } }
+    },
+    scales: {
+      x: { min: 0, max: 3.5, grid: { color: '#2a2f3a' } },
+      y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// ── P7B: Anfitriones ──────────────────────────────────────
+new Chart(document.getElementById('chartP7B'), {
+  type: 'bar',
+  data: {
+    labels: ['Corea del Sur\n2002','Japón\n2002','Alemania\n2006','Sudáfrica\n2010','Brasil\n2014','Rusia\n2018','Qatar\n2022'],
+    datasets: [{
+      label: '% de victorias',
+      data: [42.9, 50.0, 71.4, 33.3, 42.9, 40.0, 0.0],
+      backgroundColor: [GOLD, BLUE, GREEN, RED, GOLD, RED, RED],
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.raw}% de victorias` } }
+    },
+    scales: {
+      y: { min: 0, max: 100, grid: { color: '#2a2f3a' },
+           ticks: { callback: v => `${v}%` } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ── Scroll animations ─────────────────────────────────────
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
